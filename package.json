@@ -1,0 +1,12 @@
+{
+  "name": "stickman-short",
+  "private": true,
+  "description": "One vertical stickman comparison short, drawn by code.",
+  "scripts": {
+    "stills": "node render.cjs --stills 2,8,16,27,36,42",
+    "render": "node render.cjs"
+  },
+  "dependencies": {
+    "playwright": "^1.64.1"
+  }
+}

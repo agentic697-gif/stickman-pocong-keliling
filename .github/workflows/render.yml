@@ -1,0 +1,90 @@
+name: render
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: stills or render
+        type: choice
+        options: [stills, render]
+        default: stills
+jobs:
+  stills:
+    if: inputs.mode == 'stills'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install ffmpeg + condensed font
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          mkdir -p ~/.fonts
+          curl -fsSL -o ~/.fonts/Oswald.ttf "https://github.com/google/fonts/raw/main/ofl/oswald/Oswald%5Bwght%5D.ttf"
+          fc-cache -f >/dev/null
+      - name: Install deps + Chromium
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Stills (contact sheet)
+        run: node render.cjs --stills 3,8,11,17,21.6,27,31.5,34.5,39.5
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pocong-stills
+          path: out/
+          retention-days: 7
+  render:
+    if: inputs.mode == 'render'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { idx: 0, from: 0, to: 63 }
+          - { idx: 1, from: 63, to: 126 }
+          - { idx: 2, from: 126, to: 189 }
+          - { idx: 3, from: 189, to: 252 }
+          - { idx: 4, from: 252, to: 315 }
+          - { idx: 5, from: 315, to: 378 }
+          - { idx: 6, from: 378, to: 441 }
+          - { idx: 7, from: 441, to: 504 }
+          - { idx: 8, from: 504, to: 567 }
+          - { idx: 9, from: 567, to: 630 }
+          - { idx: 10, from: 630, to: 693 }
+          - { idx: 11, from: 693, to: 756 }
+          - { idx: 12, from: 756, to: 819 }
+          - { idx: 13, from: 819, to: 882 }
+          - { idx: 14, from: 882, to: 945 }
+          - { idx: 15, from: 945, to: 1008 }
+          - { idx: 16, from: 1008, to: 1071 }
+          - { idx: 17, from: 1071, to: 1134 }
+          - { idx: 18, from: 1134, to: 1197 }
+          - { idx: 19, from: 1197, to: 1245 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install ffmpeg + condensed font
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          mkdir -p ~/.fonts
+          curl -fsSL -o ~/.fonts/Oswald.ttf "https://github.com/google/fonts/raw/main/ofl/oswald/Oswald%5Bwght%5D.ttf"
+          fc-cache -f >/dev/null
+      - name: Install deps + Chromium
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Render chunk ${{ matrix.idx }}
+        run: node render.cjs --from ${{ matrix.from }} --to ${{ matrix.to }} --out out/chunk-${{ matrix.idx }}.mp4
+      - name: Probe chunk
+        run: ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,nb_frames -of default=noprint_wrappers=1 out/chunk-${{ matrix.idx }}.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pocong-chunk-${{ matrix.idx }}
+          path: out/chunk-${{ matrix.idx }}.mp4
+          retention-days: 7

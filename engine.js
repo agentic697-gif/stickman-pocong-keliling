@@ -207,8 +207,41 @@ function figure(P, st, li, t) {
   const path = pts => { g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]); g.stroke(); };
   g.save(); g.globalAlpha *= st.alpha; g.lineCap = g.lineJoin = 'round'; g.lineWidth = S.line;
   g.strokeStyle = g.fillStyle = '#f6f6f6'; g.shadowColor = 'rgba(255,255,255,.5)'; g.shadowBlur = 22;
-  path([P.lf, P.lk, P.hip, P.rk, P.rf]); path([P.hip, P.neck]); path([P.lh, P.le, P.neck, P.re, P.rh]);
-  g.beginPath(); g.arc(P.head[0], P.head[1], S.head, 0, 7); g.fill();
+  if (F.lanes[li].pocong) {
+    // pocong: kain kafan putih membungkus badan+kaki, ikatan di kepala & bawah, muka gelap
+    const fx = (P.lf[0] + P.rf[0]) / 2, fy = Math.max(P.lf[1], P.rf[1]) + 16;
+    const sway = Math.sin(t * 2.4) * 4;
+    g.beginPath();
+    g.moveTo(P.head[0] - 30, P.head[1] - 18);
+    g.quadraticCurveTo(P.neck[0] - 58, P.neck[1] + 30, P.hip[0] - 66 + sway, P.hip[1] + 60);
+    g.quadraticCurveTo(P.hip[0] - 52, fy - 90, fx - 14, fy);
+    g.lineTo(fx + 14, fy);
+    g.quadraticCurveTo(P.hip[0] + 52, fy - 90, P.hip[0] + 66 + sway, P.hip[1] + 60);
+    g.quadraticCurveTo(P.neck[0] + 58, P.neck[1] + 30, P.head[0] + 30, P.head[1] - 18);
+    g.closePath();
+    g.fillStyle = '#e8e6df'; g.shadowColor = 'rgba(255,255,255,.65)'; g.shadowBlur = 30; g.fill();
+    g.shadowBlur = 0; g.strokeStyle = 'rgba(90,85,75,.55)'; g.lineWidth = 4;
+    for (const k of [-0.55, -0.2, 0.2, 0.55]) {
+      g.beginPath(); g.moveTo(P.neck[0] + k * 70, P.neck[1] + 46);
+      g.quadraticCurveTo(P.hip[0] + k * 92 + sway, P.hip[1] + 90, fx + k * 26, fy - 26); g.stroke();
+    }
+    g.strokeStyle = '#4a4238'; g.lineWidth = 9; g.lineCap = 'round';
+    for (const [bx, by, bw] of [[P.neck[0], P.neck[1] + 16, 52], [P.hip[0] + sway * 0.5, P.hip[1] + 34, 62], [fx, fy - 34, 30]]) {
+      g.beginPath(); g.moveTo(bx - bw, by); g.quadraticCurveTo(bx, by + 14, bx + bw, by); g.stroke();
+    }
+    g.beginPath(); g.arc(P.head[0], P.head[1], S.head, 0, 7); g.fillStyle = '#e8e6df'; g.fill();
+    g.strokeStyle = '#4a4238'; g.lineWidth = 8;
+    g.beginPath(); g.moveTo(P.head[0] - 12, P.head[1] - S.head + 4); g.lineTo(P.head[0] + 16, P.head[1] - S.head - 26); g.stroke();
+    g.beginPath(); g.moveTo(P.head[0] + 12, P.head[1] - S.head + 4); g.lineTo(P.head[0] - 16, P.head[1] - S.head - 26); g.stroke();
+    g.fillStyle = '#0a0a0a';
+    for (const ex of [-14, 14]) { g.beginPath(); g.ellipse(P.head[0] + ex, P.head[1] - 4, 6, 10, 0, 0, 7); g.fill(); }
+    g.beginPath(); g.ellipse(P.head[0], P.head[1] + 18, 7, 11, 0, 0, 7); g.fill();
+    g.strokeStyle = '#f6f6f6'; g.lineWidth = S.line; g.shadowColor = 'rgba(255,255,255,.5)'; g.shadowBlur = 22;
+    path([P.lh, P.le, P.neck, P.re, P.rh]);
+  } else {
+    path([P.lf, P.lk, P.hip, P.rk, P.rf]); path([P.hip, P.neck]); path([P.lh, P.le, P.neck, P.re, P.rh]);
+    g.beginPath(); g.arc(P.head[0], P.head[1], S.head, 0, 7); g.fill();
+  }
   if (sx > 0.02) {
     g.globalAlpha *= clamp(sx); g.strokeStyle = hot; g.shadowColor = hot; g.shadowBlur = 34; g.lineWidth = S.line - 7;
     path([P.lh, P.le]); path([P.rh, P.re]);

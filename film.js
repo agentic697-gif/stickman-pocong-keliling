@@ -12,7 +12,7 @@ window.FILM = {
   lanes: [
     { name: 'PAK DARTO' },
     { name: 'BU SARI' },
-    { name: 'POCONG', accent: true },
+    { name: 'POCONG', accent: true, pocong: true },
   ],
   chapters: [
     {

@@ -37,7 +37,7 @@ window.FILM = {
       ],
       says: [
         { t: 16.4, lane: 2, text: 'SURAT ITU DATANG LAGI', hot: 'SURAT', dur: 2.6 },
-        { t: 21.2, lane: 1, text: 'BESOK GILIRANKU', hot: 'BESOK', dur: 1.3 },
+        { t: 21.2, lane: 1, text: 'BESOK GILIRANKU', hot: 'BESOK', dur: 1.3, type: 0.25 },
       ],
     },
     {
